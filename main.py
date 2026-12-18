@@ -1,35 +1,27 @@
-import os
-import sys
+"""Cat's Out-of-Office auto-reply entry."""
 
 OOO_LINE = (
-    "Out of office: my human left their suitcase open, "
-    "so I am currently occupying all available bandwidth."
+    "Temporarily unavailable: I am occupying the warm router until my regular staff returns."
 )
 
 
-def _validate_line(line: str) -> None:
+def validate_line(line: str) -> None:
+    """Validate that the OOO line is single-line, 12-14 words, and contains no URL."""
     if "\n" in line or "\r" in line:
-        raise ValueError("Entry must be a single line")
+        raise ValueError("OOO line must be a single line.")
     words = line.split()
-    if not (12 <= len(words) <= 18):
-        raise ValueError(f"Word count out of range: {len(words)}")
-    lower = line.lower()
-    if "http://" in lower or "https://" in lower or "www." in lower:
-        raise ValueError("Entry must not contain URLs")
+    if not 12 <= len(words) <= 14:
+        raise ValueError(f"OOO line must be 12-14 words, got {len(words)}.")
+    lowered = line.lower()
+    if "http://" in lowered or "https://" in lowered or "www." in lowered:
+        raise ValueError("OOO line must not contain a URL.")
 
 
-def main() -> int:
-    _validate_line(OOO_LINE)
+def main() -> None:
+    """Validate and print the one-line out-of-office auto-reply."""
+    validate_line(OOO_LINE)
     print(OOO_LINE)
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    if os.path.isdir(output_dir):
-        try:
-            with open(os.path.join(output_dir, "entry.txt"), "w", encoding="utf-8") as f:
-                f.write(OOO_LINE + "\n")
-        except OSError:
-            pass
-    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
